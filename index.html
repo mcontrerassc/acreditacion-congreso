@@ -2,64 +2,208 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
 
-  <title>Acreditación Congreso</title>
+  <title>Acreditación Congreso CTCI+Género</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      max-width: 500px;
-      padding: 20px;
+      max-width: 550px;
+      padding: 16px;
       margin: auto;
-      background: #f5f6fa;
+      background: #f5f3f7;
+      color: #29242e;
     }
+
+    h1 {
+      font-size: 23px;
+      margin: 8px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+    }
+
+    h3 {
+      margin: 8px 0;
+    }
+
+    .subtitulo {
+      font-size: 14px;
+      color: #777;
+      line-height: 1.5;
+    }
+
     .panel {
       background: white;
       padding: 20px;
       border-radius: 14px;
       margin-bottom: 16px;
+      box-shadow: 0 2px 8px #00000008;
     }
+
     input, select, button {
-      box-sizing: border-box;
       width: 100%;
       padding: 14px;
-      margin: 8px 0;
+      margin: 7px 0;
       font-size: 16px;
       border-radius: 8px;
     }
+
+    input, select {
+      border: 1px solid #ddd;
+      background: white;
+    }
+
     button {
-      background: #233f76;
+      background: #54276f;
       color: white;
       border: none;
       font-weight: bold;
+      cursor: pointer;
     }
-    #resultado {
-      padding: 22px;
-      border-radius: 12px;
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .secundario {
+      background: #ede7f2;
+      color: #54276f;
+    }
+
+    .verde {
+      background: #217a48;
+    }
+
+    .fila {
+      display: flex;
+      gap: 8px;
+    }
+
+    .estado {
+      padding: 18px;
+      border-radius: 10px;
       text-align: center;
-      font-size: 20px;
+      font-size: 19px;
+      font-weight: bold;
       white-space: pre-line;
+      line-height: 1.5;
+      margin: 12px 0;
     }
-    .ok { background: #dcfce7; color: #166534; }
-    .alerta { background: #fef3c7; color: #92400e; }
-    .error { background: #fee2e2; color: #991b1b; }
-    .oculto { display: none; }
+
+    .ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alerta {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .detalle {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .resultado-busqueda {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .resultado-busqueda:hover {
+      background: #f7f3fa;
+    }
+
+    .texto-verde {
+      color: #166534;
+    }
+
+    .texto-amarillo {
+      color: #92400e;
+    }
+
+    .estadisticas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .indicador {
+      background: #f5f1f8;
+      border-radius: 9px;
+      padding: 13px;
+    }
+
+    .numero {
+      font-size: 28px;
+      color: #54276f;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 16px 0;
+    }
+
   </style>
+
 </head>
 
 <body>
-  <h2>Acreditación Congreso</h2>
 
   <div class="panel">
-    <label>PIN del personal</label>
-    <input type="password" id="pin" autocomplete="off">
 
-    <label>Entrada</label>
+    <h1>III° Congreso CTCI+Género</h1>
+
+    <p class="subtitulo">
+      Sistema de acreditación<br>
+      13 y 14 de enero de 2027
+    </p>
+
+    <label>PIN del personal</label>
+
+    <input type="password"
+           id="pin"
+           autocomplete="off"
+           placeholder="Introduce el PIN">
+
+    <label>Puerta de acceso</label>
+
     <select id="puerta">
       <option>Entrada A</option>
       <option>Entrada B</option>
@@ -67,150 +211,911 @@
     </select>
 
     <button id="iniciar" onclick="iniciar()">
-      Iniciar escáner
+      Conectar al sistema
     </button>
+
+    <div id="conexion" class="subtitulo"></div>
+
   </div>
 
-  <div class="panel">
-    <div id="reader"></div>
+  <div id="sistema" class="oculto">
+
+    <div class="panel">
+
+      <div class="fila">
+
+        <button onclick="modoQR()">
+          Escanear QR
+        </button>
+
+        <button class="secundario"
+                onclick="modoManual()">
+          Buscar asistente
+        </button>
+
+      </div>
+
+      <div id="panelQR">
+
+        <p class="subtitulo">
+          Escanea el QR del asistente para registrar
+          automáticamente su ingreso.
+        </p>
+
+        <div id="reader"></div>
+
+        <button id="activarCamara"
+                class="secundario"
+                onclick="iniciarEscaner()">
+          Activar cámara
+        </button>
+
+        <hr>
+
+        <input id="codigoManual"
+               placeholder="Ingresar código QR manualmente">
+
+        <button class="secundario"
+                onclick="registrarCodigoManual()">
+          Registrar código
+        </button>
+
+      </div>
+
+      <div id="panelManual" class="oculto">
+
+        <p class="subtitulo">
+          Si la persona no tiene su QR,
+          búscala por nombre o correo.
+        </p>
+
+        <input id="busqueda"
+               placeholder="Nombre, apellido o correo"
+               oninput="programarBusqueda()">
+
+        <div id="resultados"></div>
+
+      </div>
+
+      <div id="resultado" class="oculto"></div>
+
+    </div>
+
+    <div id="ficha" class="panel oculto">
+
+      <div class="subtitulo">ASISTENTE</div>
+
+      <h2 id="nombre"></h2>
+
+      <div id="correo" class="detalle"></div>
+
+      <div id="estadoLanyard" class="estado"></div>
+
+      <div id="detalleEntrega" class="detalle"></div>
+
+      <hr>
+
+      <div class="detalle">
+
+        Accesos registrados:
+        <b id="totalAccesos">0</b>
+
+        <br>
+
+        Primer acceso:
+        <b id="primerAcceso">—</b>
+
+        <br>
+
+        Último acceso:
+        <b id="ultimoAcceso">—</b>
+
+      </div>
+
+      <button id="registrarManual"
+              onclick="registrarSeleccionado()">
+        Registrar ingreso
+      </button>
+
+      <button id="entregar"
+              class="verde"
+              onclick="confirmarEntrega()">
+        Confirmar entrega de lanyard
+      </button>
+
+      <button id="siguiente"
+              class="secundario"
+              onclick="siguiente()">
+        Siguiente asistente
+      </button>
+
+    </div>
+
+    <div class="panel">
+
+      <h2>Resumen de acreditación</h2>
+
+      <div class="estadisticas">
+
+        <div class="indicador">
+          <div class="subtitulo">Inscritos</div>
+          <div id="statInscritos" class="numero">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="subtitulo">Asistentes únicos</div>
+          <div id="statAsistentes" class="numero">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="subtitulo">Lanyards entregados</div>
+          <div id="statLanyards" class="numero">—</div>
+        </div>
+
+        <div class="indicador">
+          <div class="subtitulo">Accesos totales</div>
+          <div id="statAccesos" class="numero">—</div>
+        </div>
+
+      </div>
+
+      <p class="detalle">
+        Asistentes con lanyard pendiente:
+        <b id="statPendientes">—</b>
+      </p>
+
+      <button class="secundario"
+              onclick="actualizarEstadisticas()">
+        Actualizar estadísticas
+      </button>
+
+    </div>
+
   </div>
-
-  <div id="resultado" class="oculto"></div>
-
-  <button id="siguiente" class="oculto"
-          onclick="siguiente()">
-    Escanear siguiente persona
-  </button>
 
 <script>
-  // Pega aquí la URL /exec de tu Apps Script.
-  const API = 'https://script.google.com/macros/s/AKfycbytJ0lGjiGrln8lekZKoiTaZDeG78ZPOz0g7E3vOqCS9fN_gD50LRiI_UyPahQsCNOthw/exec';
 
-  let scanner;
+  // URL de tu implementación actual de Apps Script.
+
+  const API =
+    'https://script.google.com/macros/s/AKfycbytJ0lGjiGrln8lekZKoiTaZDeG78ZPOz0g7E3vOqCS9fN_gD50LRiI_UyPahQsCNOthw/exec';
+
+  let scanner = null;
   let ocupado = false;
-  let espera = null;
+  let seleccionado = null;
+  let modo = 'QR';
+  let pinSesion = '';
+  let ingresoRegistrado = false;
 
-  function iniciar() {
-    if (!document.getElementById('pin').value.trim()) {
+  let esperaBusqueda = null;
+  let versionBusqueda = 0;
+
+  const $ = id => document.getElementById(id);
+
+  // ===================================================
+  // COMUNICACIÓN CON APPS SCRIPT
+  // ===================================================
+
+  async function solicitar(accion, datos = {}) {
+
+    const respuesta = await fetch(API, {
+      method: 'POST',
+      redirect: 'follow',
+
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8'
+      },
+
+      body: JSON.stringify({
+        accion: accion,
+        pin: pinSesion,
+        ...datos
+      })
+    });
+
+    if (!respuesta.ok) {
+      throw new Error(
+        'Error de conexión: ' + respuesta.status
+      );
+    }
+
+    return await respuesta.json();
+  }
+
+  function puerta() {
+    return $('puerta').value;
+  }
+
+  function mostrar(texto, estilo) {
+    const el = $('resultado');
+
+    el.className = 'estado ' + estilo;
+    el.textContent = texto;
+  }
+
+  function ocultarResultado() {
+    $('resultado').className = 'oculto';
+  }
+
+  function actualizarBotones() {
+    $('registrarManual').disabled =
+      ocupado || !seleccionado || ingresoRegistrado;
+
+    $('entregar').disabled =
+      ocupado ||
+      !seleccionado ||
+      seleccionado.lanyardEntregado;
+
+    $('siguiente').disabled = ocupado;
+    $('activarCamara').disabled =
+      ocupado || !!scanner;
+
+    $('puerta').disabled =
+      ocupado || !!seleccionado;
+  }
+
+  // ===================================================
+  // CONEXIÓN
+  // ===================================================
+
+  async function iniciar() {
+
+    const pin = $('pin').value.trim();
+
+    if (!pin) {
       alert('Introduce el PIN');
       return;
     }
 
-    document.getElementById('iniciar').disabled = true;
+    pinSesion = pin;
+
+    $('iniciar').disabled = true;
+    $('conexion').textContent = 'Conectando...';
+
+    try {
+
+      const r = await solicitar('estadisticas');
+
+      if (r.estado !== 'ok') {
+        throw new Error(r.mensaje);
+      }
+
+      $('pin').value = '';
+      $('pin').disabled = true;
+      $('iniciar').classList.add('oculto');
+
+      $('conexion').textContent =
+        '● Sistema conectado';
+
+      $('conexion').style.color = '#217a48';
+
+      $('sistema').classList.remove('oculto');
+
+      mostrarEstadisticas(r);
+
+    } catch (e) {
+
+      pinSesion = '';
+
+      $('conexion').textContent =
+        'No se pudo conectar: ' + e.message;
+
+      $('iniciar').disabled = false;
+    }
+  }
+
+  // ===================================================
+  // ESCÁNER QR
+  // ===================================================
+
+  function iniciarEscaner() {
+
+    if (scanner || ocupado) return;
+
+    if (typeof Html5QrcodeScanner === 'undefined') {
+      mostrar(
+        'No se pudo cargar el escáner',
+        'error'
+      );
+      return;
+    }
 
     scanner = new Html5QrcodeScanner(
       'reader',
       {
         fps: 10,
-        qrbox: { width: 240, height: 240 }
+        qrbox: {
+          width: 240,
+          height: 240
+        }
       },
       false
     );
 
     scanner.render(escanear, () => {});
+
+    actualizarBotones();
   }
 
-  function escanear(codigo) {
-    if (ocupado) return;
+  async function detenerEscaner() {
+
+    if (!scanner) return true;
+
+    try {
+      await scanner.clear();
+      scanner = null;
+      return true;
+
+    } catch (e) {
+      mostrar(
+        'No se pudo detener la cámara.',
+        'error'
+      );
+
+      return false;
+    }
+  }
+
+  async function escanear(codigo) {
+
+    if (ocupado || seleccionado) return;
+
     ocupado = true;
 
-    try { scanner.pause(true); } catch (e) {}
+    actualizarBotones();
 
-    mostrar('Verificando...', 'alerta');
+    try {
+      scanner.pause(true);
+    } catch (e) {}
 
-    const params = new URLSearchParams({
-      accion: 'registrar',
-      codigo: codigo,
-      puerta: document.getElementById('puerta').value,
-      pin: document.getElementById('pin').value
-    });
+    mostrar('Verificando QR...', 'alerta');
 
-    const script = document.createElement('script');
-    script.src = API + '?' + params.toString();
-
-    espera = setTimeout(() => {
-      mostrar('No se recibió respuesta. Revisa la conexión ' +
-        'y el registro antes de reintentar.', 'error');
-      document.getElementById('siguiente')
-        .classList.remove('oculto');
-      script.remove();
-      espera = null;
-    }, 20000);
-
-    script.onerror = () => {
-      if (espera) clearTimeout(espera);
-      espera = null;
-      mostrar('No se pudo conectar con Apps Script', 'error');
-      document.getElementById('siguiente')
-        .classList.remove('oculto');
-      script.remove();
-    };
-
-    document.body.appendChild(script);
+    await registrar(codigo, 'QR');
   }
 
-  // Apps Script ejecuta esta función al responder.
-  
-window.recibirResultado = function(res) {
-  if (espera) clearTimeout(espera);
-  espera = null;
+  async function registrarCodigoManual() {
 
-  let mensaje = '';
+    if (ocupado || seleccionado) return;
 
-  if (res.nombre) {
-    mensaje += res.nombre + '\n\n';
-  }
+    const codigo = $('codigoManual').value.trim();
 
-  mensaje += res.mensaje;
-
-  if (res.estado === 'valido' ||
-      res.estado === 'repetido') {
-
-    if (res.ultimoIngreso) {
-      mensaje += '\n\nÚltimo ingreso anterior: ' +
-        res.ultimoIngreso;
-
-      if (res.puertaAnterior) {
-        mensaje += '\nPuerta anterior: ' +
-          res.puertaAnterior;
-      }
-    } else {
-      mensaje += '\n\nPrimer ingreso';
+    if (!codigo) {
+      mostrar('Introduce un código QR', 'alerta');
+      return;
     }
 
-    mensaje += '\nIngresos totales: ' +
-      res.totalIngresos;
+    ocupado = true;
+
+    actualizarBotones();
+
+    try {
+      if (scanner) scanner.pause(true);
+    } catch (e) {}
+
+    await registrar(codigo, 'Manual');
   }
 
-  const estilo = res.estado === 'valido'
-    ? 'ok'
-    : res.estado === 'repetido'
-    ? 'alerta'
-    : 'error';
+  // ===================================================
+  // REGISTRAR ACCESO
+  // ===================================================
 
-  mostrar(mensaje, estilo);
+  async function registrar(codigo, metodo) {
 
-  document.getElementById('siguiente')
-    .classList.remove('oculto');
-};
+    mostrar('Registrando ingreso...', 'alerta');
 
+    try {
 
-  function mostrar(mensaje, estilo) {
-    const el = document.getElementById('resultado');
-    el.className = estilo;
-    el.textContent = mensaje;
+      const r = await solicitar('registrar', {
+        codigo: codigo,
+        puerta: puerta(),
+        metodo: metodo
+      });
+
+      if (!['valido', 'repetido'].includes(r.estado)) {
+
+        mostrar(r.mensaje, 'error');
+
+        // Permitir continuar tras un QR inválido.
+        mostrarContinuar();
+
+        return;
+      }
+
+      ingresoRegistrado = true;
+
+      mostrarFicha(r);
+
+      mostrar(
+        r.mensaje,
+        r.estado === 'repetido'
+          ? 'alerta'
+          : 'ok'
+      );
+
+      actualizarEstadisticas();
+
+    } catch (e) {
+
+      mostrar(
+        'No se pudo confirmar el ingreso. ' +
+        'Revisa la planilla antes de reintentar.\n' +
+        e.message,
+        'error'
+      );
+
+      mostrarContinuar();
+
+    } finally {
+
+      ocupado = false;
+
+      actualizarBotones();
+    }
+  }
+
+  function mostrarContinuar() {
+
+    $('ficha').classList.remove('oculto');
+
+    if (!seleccionado) {
+
+      $('nombre').textContent =
+        'Continuar acreditación';
+
+      $('correo').textContent = '';
+      $('estadoLanyard').textContent = '';
+      $('estadoLanyard').className = 'oculto';
+      $('detalleEntrega').textContent = '';
+
+      $('totalAccesos').textContent = '—';
+      $('primerAcceso').textContent = '—';
+      $('ultimoAcceso').textContent = '—';
+
+      $('entregar').classList.add('oculto');
+      $('registrarManual').classList.add('oculto');
+    }
+  }
+
+  // ===================================================
+  // CAMBIO DE MODO
+  // ===================================================
+
+  function modoQR() {
+
+    if (ocupado) return;
+
+    modo = 'QR';
+
+    versionBusqueda++;
+    clearTimeout(esperaBusqueda);
+
+    limpiarFicha();
+
+    $('panelManual').classList.add('oculto');
+    $('panelQR').classList.remove('oculto');
+
+    try {
+      if (scanner) scanner.resume();
+    } catch (e) {}
+
+    actualizarBotones();
+  }
+
+  async function modoManual() {
+
+    if (ocupado) return;
+
+    ocupado = true;
+    actualizarBotones();
+
+    const detenido = await detenerEscaner();
+
+    ocupado = false;
+
+    if (!detenido) {
+      actualizarBotones();
+      return;
+    }
+
+    modo = 'Manual';
+
+    limpiarFicha();
+
+    $('panelQR').classList.add('oculto');
+    $('panelManual').classList.remove('oculto');
+
+    $('busqueda').focus();
+
+    actualizarBotones();
+  }
+
+  // ===================================================
+  // BÚSQUEDA DE ASISTENTES
+  // ===================================================
+
+  function programarBusqueda() {
+
+    clearTimeout(esperaBusqueda);
+
+    const version = ++versionBusqueda;
+
+    esperaBusqueda = setTimeout(
+      () => buscar(version),
+      400
+    );
+  }
+
+  async function buscar(version) {
+
+    if (ocupado || modo !== 'Manual') return;
+
+    const consulta = $('busqueda').value.trim();
+    const resultados = $('resultados');
+
+    resultados.textContent = '';
+
+    if (consulta.length < 2) return;
+
+    resultados.textContent = 'Buscando...';
+
+    try {
+
+      const r = await solicitar('buscar', {
+        consulta: consulta
+      });
+
+      if (
+        version !== versionBusqueda ||
+        modo !== 'Manual'
+      ) return;
+
+      resultados.textContent = '';
+
+      if (r.estado !== 'ok') {
+        mostrar(r.mensaje, 'error');
+        return;
+      }
+
+      if (!r.resultados.length) {
+
+        resultados.textContent =
+          'No se encontraron asistentes';
+
+        return;
+      }
+
+      for (const p of r.resultados) {
+
+        const div = document.createElement('div');
+
+        div.className = 'resultado-busqueda';
+
+        const nombre = document.createElement('strong');
+        nombre.textContent = p.nombre;
+
+        const correo = document.createElement('div');
+        correo.className = 'detalle';
+        correo.textContent = p.correo;
+
+        const estado = document.createElement('div');
+
+        estado.className = 'detalle ' +
+          (p.lanyardEntregado
+            ? 'texto-verde'
+            : 'texto-amarillo');
+
+        estado.textContent = p.lanyardEntregado
+          ? '✓ Lanyard entregado'
+          : '⚠ Lanyard pendiente';
+
+        const accesos = document.createElement('div');
+        accesos.className = 'detalle';
+
+        accesos.textContent =
+          'Accesos registrados: ' + p.totalIngresos;
+
+        div.append(nombre, correo, estado, accesos);
+
+        div.onclick = () => seleccionar(p.codigo);
+
+        resultados.appendChild(div);
+      }
+
+    } catch (e) {
+
+      if (version === versionBusqueda) {
+
+        resultados.textContent = '';
+
+        mostrar(
+          'Error al buscar: ' + e.message,
+          'error'
+        );
+      }
+    }
+  }
+
+  async function seleccionar(codigo) {
+
+    if (ocupado) return;
+
+    ocupado = true;
+
+    versionBusqueda++;
+    clearTimeout(esperaBusqueda);
+
+    limpiarFicha();
+
+    try {
+
+      const r = await solicitar('consultar', {
+        codigo: codigo
+      });
+
+      if (r.estado !== 'encontrado') {
+        mostrar(r.mensaje, 'error');
+        return;
+      }
+
+      ingresoRegistrado = false;
+
+      mostrarFicha(r);
+
+      $('resultados').textContent = '';
+
+    } catch (e) {
+
+      mostrar(e.message, 'error');
+
+    } finally {
+
+      ocupado = false;
+
+      actualizarBotones();
+    }
+  }
+
+  async function registrarSeleccionado() {
+
+    if (
+      ocupado ||
+      !seleccionado ||
+      ingresoRegistrado
+    ) return;
+
+    ocupado = true;
+
+    actualizarBotones();
+
+    await registrar(
+      seleccionado.codigo,
+      'Manual'
+    );
+  }
+
+  // ===================================================
+  // FICHA DEL ASISTENTE
+  // ===================================================
+
+  function mostrarFicha(p) {
+
+    seleccionado = p;
+
+    $('ficha').classList.remove('oculto');
+
+    $('nombre').textContent = p.nombre;
+    $('correo').textContent = p.correo || '';
+
+    const estado = $('estadoLanyard');
+
+    estado.className = 'estado ' +
+      (p.lanyardEntregado ? 'ok' : 'alerta');
+
+    estado.textContent = p.lanyardEntregado
+      ? '✓ LANYARD YA ENTREGADO'
+      : '⚠ LANYARD PENDIENTE';
+
+    $('detalleEntrega').textContent =
+      p.lanyardEntregado
+        ? 'Entregado: ' +
+          (p.fechaEntregaLanyard || 'Sin fecha') +
+          ' · ' +
+          (p.puertaEntregaLanyard || '')
+        : 'Esta persona aún no recibe su lanyard.';
+
+    $('totalAccesos').textContent =
+      p.totalIngresos || 0;
+
+    $('primerAcceso').textContent =
+      p.primerIngreso || '—';
+
+    $('ultimoAcceso').textContent =
+      p.ultimoIngreso || '—';
+
+    $('registrarManual').textContent =
+      p.totalIngresos > 0
+        ? 'Registrar reingreso manual'
+        : 'Registrar primer ingreso';
+
+    $('registrarManual').classList.toggle(
+      'oculto',
+      ingresoRegistrado
+    );
+
+    $('entregar').classList.remove('oculto');
+
+    $('entregar').textContent =
+      p.lanyardEntregado
+        ? 'Lanyard ya entregado'
+        : 'Confirmar entrega de lanyard';
+
+    actualizarBotones();
+
+    $('ficha').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
+  // ===================================================
+  // ENTREGA DE LANYARD
+  // ===================================================
+
+  async function confirmarEntrega() {
+
+    if (
+      ocupado ||
+      !seleccionado ||
+      seleccionado.lanyardEntregado
+    ) return;
+
+    const confirmar = confirm(
+      '¿Confirmas que entregaste el lanyard a ' +
+      seleccionado.nombre + '?'
+    );
+
+    if (!confirmar) return;
+
+    ocupado = true;
+
+    actualizarBotones();
+
+    try {
+
+      const r = await solicitar('entregar', {
+        codigo: seleccionado.codigo,
+        puerta: puerta()
+      });
+
+      if (
+        !['entregado', 'ya_entregado'].includes(r.estado)
+      ) {
+
+        mostrar(r.mensaje, 'error');
+        return;
+      }
+
+      mostrarFicha(r);
+
+      mostrar(
+        r.mensaje,
+        r.estado === 'ya_entregado'
+          ? 'alerta'
+          : 'ok'
+      );
+
+      actualizarEstadisticas();
+
+    } catch (e) {
+
+      mostrar(
+        'No se pudo confirmar la entrega. ' +
+        'Consulta el estado antes de reintentar.',
+        'error'
+      );
+
+    } finally {
+
+      ocupado = false;
+
+      actualizarBotones();
+    }
+  }
+
+  // ===================================================
+  // SIGUIENTE ASISTENTE
+  // ===================================================
+
+  function limpiarFicha() {
+
+    seleccionado = null;
+    ingresoRegistrado = false;
+
+    $('ficha').classList.add('oculto');
+
+    ocultarResultado();
+
+    actualizarBotones();
   }
 
   function siguiente() {
-    ocupado = false;
-    document.getElementById('resultado')
-      .className = 'oculto';
-    document.getElementById('siguiente')
-      .classList.add('oculto');
 
-    try { scanner.resume(); }
-    catch (e) { mostrar('Reinicia el escáner', 'error'); }
+    if (ocupado) return;
+
+    limpiarFicha();
+
+    $('codigoManual').value = '';
+    $('busqueda').value = '';
+    $('resultados').textContent = '';
+
+    versionBusqueda++;
+    clearTimeout(esperaBusqueda);
+
+    if (modo === 'Manual') {
+
+      $('busqueda').focus();
+
+    } else {
+
+      try {
+
+        if (scanner) scanner.resume();
+
+      } catch (e) {
+
+        // El escáner podría estar detenido
+        // o esperando seleccionar la cámara.
+      }
+
+      $('panelQR').scrollIntoView({
+        behavior: 'smooth'
+      });
+    }
   }
+
+  // ===================================================
+  // ESTADÍSTICAS
+  // ===================================================
+
+  let versionEstadisticas = 0;
+
+  async function actualizarEstadisticas() {
+
+    const version = ++versionEstadisticas;
+
+    try {
+
+      const r = await solicitar('estadisticas');
+
+      if (
+        r.estado === 'ok' &&
+        version === versionEstadisticas
+      ) {
+        mostrarEstadisticas(r);
+      }
+
+    } catch (e) {
+
+      console.error(e);
+    }
+  }
+
+  function mostrarEstadisticas(r) {
+
+    $('statInscritos').textContent = r.inscritos;
+
+    $('statAsistentes').textContent = r.asistentes;
+
+    $('statLanyards').textContent = r.lanyards;
+
+    $('statAccesos').textContent = r.accesos;
+
+    $('statPendientes').textContent =
+      r.lanyardsPendientes;
+  }
+
 </script>
+
 </body>
 </html>
+
